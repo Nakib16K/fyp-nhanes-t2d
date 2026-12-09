@@ -1,6 +1,8 @@
+import { isAvailableMetric } from "../utils/metrics";
+
 interface MetricCardProps {
   label: string;
-  value: number;
+  value?: number | null;
   format?: "percentage" | "decimal";
 }
 
@@ -9,10 +11,12 @@ export function MetricCard({
   value,
   format = "decimal",
 }: MetricCardProps) {
-  const displayValue =
-    format === "percentage"
+  let displayValue = "Unavailable";
+  if (isAvailableMetric(value)) {
+    displayValue = format === "percentage"
       ? `${(value * 100).toFixed(1)}%`
       : value.toFixed(3);
+  }
 
   return (
     <div className="bg-white rounded-lg border border-gray-200 p-4">

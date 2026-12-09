@@ -1,4 +1,5 @@
 import { ModelMetrics } from "../../types";
+import { isAvailableMetric } from "../../utils/metrics";
 
 interface MetricsChartProps {
   models: ModelMetrics[];
@@ -18,8 +19,7 @@ export function MetricsChart({ models, metricKey }: MetricsChartProps) {
     <div className="space-y-4">
       {models.map((model) => {
         const value = model?.[metricKey];
-        const numValue = typeof value === 'number' ? value : 0;
-        const percentage = numValue * 100;
+        const available = isAvailableMetric(value);
 
         return (
           <div key={model?.model_name || Math.random()}>
@@ -28,15 +28,15 @@ export function MetricsChart({ models, metricKey }: MetricsChartProps) {
                 {model?.model_name || "Unknown Model"}
               </span>
               <span className="text-sm font-semibold text-blue-600">
-                {numValue.toFixed(3)}
+                {available ? value.toFixed(3) : "Unavailable"}
               </span>
             </div>
-            <div className="w-full bg-gray-200 rounded-full h-2">
+            {available && <div className="w-full bg-gray-200 rounded-full h-2">
               <div
                 className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-                style={{ width: `${percentage}%` }}
+                style={{ width: `${value * 100}%` }}
               />
-            </div>
+            </div>}
           </div>
         );
       })}
